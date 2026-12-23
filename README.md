@@ -38,8 +38,11 @@
 | Implementasi Controller API | `b355f38` – `44f748b` | Membuat controller lengkap untuk seluruh fitur autentikasi, pencatatan ibadah harian, dan rekap galeri laporan Ramadan. |
 | Routing Terpusat & Server | `51ddcd8` – `0b423dc` | Menggabungkan seluruh endpoint ke `routes/apiRoutes.js` dan memperbarui konfigurasi server utama di `index.js`. |
 
-### Pertemuan 14
-(menyusul)
+### Pertemuan 14 (16 - 23 Desember 2026)
+
+| Nama Pekerjaan | Hash Commit | Deskripsi |
+| :--- | :--- | :--- |
+| Fitur CRUD Laporan, Chatbot & Storage | `572f341` | Menambahkan endpoint CRUD laporan Ramadan (`laporanCrudController.js`), fitur chatbot (`chatController.js` & `public/chat.html`), filter pencarian puasa (`puasaSalatController.js`), dukungan unggah foto ke Supabase Storage (`uploadMiddleware.js`), dokumentasi API Swagger (`docs/swagger.js`), serta penyesuaian server (`index.js`). |
 
 ### Pertemuan 15
 (menyusul)
