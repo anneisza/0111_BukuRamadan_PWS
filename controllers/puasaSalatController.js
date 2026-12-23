@@ -32,6 +32,10 @@ const getAllPuasa = async (req, res, next) => {
       where.status_puasa = req.query.status_puasa === 'true';
     }
 
+    if (req.query.search) {
+      where.alasan_tidak_puasa = { [Op.iLike]: `%${req.query.search}%` };
+    }
+
     const puasaList = await Puasa.findAll({
       where,
       order: [['tanggal', 'ASC']],

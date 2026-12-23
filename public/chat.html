@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="id"><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Chatbot BukuRamadan</title>
+<style>
+body{margin:0;font-family:system-ui,sans-serif;background:#0f3d2e;display:grid;place-items:center;height:100dvh}
+main{background:#fffdf5;width:min(420px,100%);height:min(640px,100%);display:flex;flex-direction:column;border-radius:16px;overflow:hidden}
+header{background:#c9a227;padding:14px;font-weight:700}
+#box{flex:1;overflow:auto;padding:12px;display:flex;flex-direction:column;gap:8px}
+.m{padding:9px 12px;border-radius:12px;max-width:85%;white-space:pre-wrap;background:#eee8d5;color:#222}
+.user{align-self:flex-end;background:#0f3d2e;color:#fff}
+form{display:flex;gap:6px;padding:10px;flex-wrap:wrap}
+input{flex:1;padding:10px;border:1px solid #bbb;border-radius:8px}
+button{padding:10px 16px;border:0;border-radius:8px;background:#0f3d2e;color:#fff}
+</style>
+<main><header>Asisten BukuRamadan</header><div id="box"></div>
+<form id="login"><input id="key" placeholder="Email / username" required><input id="pass" type="password" placeholder="Password" required><button>Masuk</button></form>
+<form id="chat" hidden><input id="text" placeholder="Tulis pertanyaan..." maxlength="1000" required><button>Kirim</button></form></main>
+<script>
+const $ = (id) => document.getElementById(id);
+let token, history = [];
+const show = (text, who = 'bot') => {
+  const d = document.createElement('div'); d.className = 'm ' + who; d.textContent = text;
+  $('box').append(d); $('box').scrollTop = $('box').scrollHeight; return d;
+};
+const post = async (url, body) => {
+  const r = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json', ...(token && { Authorization: 'Bearer ' + token }) }, body: JSON.stringify(body) });
+  const d = await r.json(); if (!r.ok) throw new Error(d.message || 'Gagal'); return d;
+};
+show('Assalamu’alaikum! Masuk dulu untuk mulai bertanya.');
+$('login').onsubmit = async (e) => {
+  e.preventDefault();
+  try {
+    token = (await post('/auth/login', { loginKey: $('key').value, password: $('pass').value })).accessToken;
+    $('login').hidden = true; $('chat').hidden = false; show('Silakan bertanya.');
+  } catch (err) { show(err.message); }
+};
+$('chat').onsubmit = async (e) => {
+  e.preventDefault();
+  const text = $('text').value.trim(); if (!text) return;
+  $('text').value = ''; show(text, 'user');
+  const wait = show('Mengetik...'), msgs = [...history, { role: 'user', content: text }];
+  try {
+    const { reply } = await post('/chat', { messages: msgs });
+    wait.textContent = reply; history = [...msgs, { role: 'assistant', content: reply }];
+  } catch (err) { wait.textContent = err.message; }
+};
+</script></html>

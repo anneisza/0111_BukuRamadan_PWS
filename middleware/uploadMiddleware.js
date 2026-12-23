@@ -3,9 +3,10 @@ const path = require('path');
 const multer = require('multer');
 
 const UPLOAD_DIR = path.join(__dirname, '..', 'uploads');
-fs.mkdirSync(UPLOAD_DIR, { recursive: true });
+const useSupabase = Boolean(process.env.SUPABASE_URL);
+if (!useSupabase) fs.mkdirSync(UPLOAD_DIR, { recursive: true });
 
-const storage = multer.diskStorage({
+const disk = multer.diskStorage({
   destination: (req, file, cb) => {
     cb(null, UPLOAD_DIR);
   },
@@ -15,6 +16,20 @@ const storage = multer.diskStorage({
     cb(null, uniqueName);
   },
 });
+
+const storage = useSupabase ? multer.memoryStorage() : disk;
+
+async function kirimKeSupabase(file) {
+  file.filename = `${Date.now()}-${Math.round(Math.random() * 1e9)}${path.extname(file.originalname).toLowerCase()}`;
+  const { SUPABASE_URL, SUPABASE_BUCKET, SUPABASE_SERVICE_KEY: key } = process.env;
+  const r = await fetch(`${SUPABASE_URL}/storage/v1/object/${SUPABASE_BUCKET}/${file.filename}`, {
+    method: 'POST',
+    headers: { Authorization: `Bearer ${key}`, apikey: key, 'Content-Type': file.mimetype },
+    body: file.buffer,
+  });
+  if (!r.ok) throw new Error(`Upload gagal: ${await r.text()}`);
+}
+
 
 const fileFilter = (req, file, cb) => {
   const allowed = ['image/jpeg', 'image/png', 'image/webp'];
@@ -39,6 +54,7 @@ const handleUploadSingle = (fieldName) => (req, res, next) => {
         message: err.message || 'Gagal mengunggah foto.',
       });
     }
+    if (useSupabase && req.file) return kirimKeSupabase(req.file).then(() => next(), next);
     return next();
   });
 };

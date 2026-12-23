@@ -108,4 +108,15 @@ router.post(
 );
 router.get('/laporan-ramadan/bukti/:idUser/:tahun', laporanController.lihatGaleriBuktiPublik);
 
+// ===== CRUDS LAPORAN =====
+const laporanCrud = require('../controllers/laporanCrudController');
+router.get('/laporan-ramadan', authMiddleware, laporanCrud.list);
+router.post('/laporan-ramadan', authMiddleware, laporanCrud.create);
+router.get('/laporan-ramadan/:id', authMiddleware, laporanCrud.detail);
+router.put('/laporan-ramadan/:id', authMiddleware, laporanCrud.update);
+router.delete('/laporan-ramadan/:id', authMiddleware, laporanCrud.remove);
+
+// ===== CHATBOT =====
+router.post('/chat', authMiddleware, require('../controllers/chatController').chat);
+
 module.exports = router;
