@@ -44,8 +44,9 @@
 | :--- | :--- | :--- |
 | Fitur CRUD Laporan, Chatbot & Storage | `572f341` | Menambahkan endpoint CRUD laporan Ramadan (`laporanCrudController.js`), fitur chatbot (`chatController.js` & `public/chat.html`), filter pencarian puasa (`puasaSalatController.js`), dukungan unggah foto ke Supabase Storage (`uploadMiddleware.js`), dokumentasi API Swagger (`docs/swagger.js`), serta penyesuaian server (`index.js`). |
 
-### Pertemuan 15
-(menyusul)
+### Pertemuan 15 (24 - 30 Desember 2026)
 
-### Pertemuan 16
-(menyusul)
+| Nama Pekerjaan | Hash Commit | Deskripsi |
+| :--- | :--- | :--- |
+| Perbaikan Login, Role, Swagger & Environment | `9ee5a66` | Mengubah payload login dari `loginKey` menjadi `identifier` pada chatbot (`public/chat.html`) dan Swagger (`docs/swagger.js`), menambahkan field `role` dengan default `siswa` pada `models/user.js` serta memasang `roleMiddleware` pada `routes/apiRoutes.js`, menghapus endpoint `/admin/users` dan `/tilawah/surah` yang tidak ada di Swagger, serta menambahkan `NODE_ENV` dan `POSTGRES_URL` pada `.env.example`. |
+
