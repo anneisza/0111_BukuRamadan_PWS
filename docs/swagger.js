@@ -2,7 +2,7 @@ const express = require('express');
 const swaggerDocument = require('./openapi.json');
 
 const router = express.Router();
-const swaggerCDN = 'https://unpkg.com';
+const swaggerCDN = 'https://cloudflare.com';
 
 router.get('/openapi.json', (req, res) => {
   res.json(swaggerDocument);
