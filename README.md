@@ -49,4 +49,14 @@
 | Nama Pekerjaan | Hash Commit | Deskripsi |
 | :--- | :--- | :--- |
 | Perbaikan Login, Role, Swagger & Environment | `9ee5a66` | Mengubah payload login dari `loginKey` menjadi `identifier` pada chatbot (`public/chat.html`) dan Swagger (`docs/swagger.js`), menambahkan field `role` dengan default `siswa` pada `models/user.js` serta memasang `roleMiddleware` pada `routes/apiRoutes.js`, menghapus endpoint `/admin/users` dan `/tilawah/surah` yang tidak ada di Swagger, serta menambahkan `NODE_ENV` dan `POSTGRES_URL` pada `.env.example`. |
+| Validasi Identifier & Role Siswa | `442574a` | Menambahkan dukungan `role: 'siswa'` pada payload JWT dan respons autentikasi, validasi `identifier` pada login, serta penyesuaian `.env.example`. |
+| Perapihan Skema OpenAPI & Status 403 | `d58b0d8` | Merapikan skema OpenAPI, menambahkan dokumentasi status `403`, dan menyesuaikan konfigurasi tampilan Swagger UI. |
+| Atribut Role Rekap & Keamanan Hapus File | `dd6408e` | Menambahkan atribut `role` pada respons rekap laporan (`laporanRamadanController.js`) dan membungkus `hapusFileLama` agar aman di lingkungan serverless *read-only*. |
+| Log URL Server Lokal | `cfaa988` | Mencetak URL server, Swagger (`/api-docs`), dan chatbot (`/chat.html`) ke terminal saat server dijalankan di lokal (`index.js`). |
+| Pembatasan Topik Chatbot | `b0d3328` | Memperketat prompt sistem di `controllers/chatController.js` agar asisten hanya menjawab topik seputar aplikasi BukuRamadan dan ibadah Ramadan. |
+| Definisi Schemas OpenAPI | `3916717` | Menambahkan definisi `components.schemas` (`RegisterRequest`, `LoginRequest`, `User`, `PuasaSalat`, `Amalan`, `Ceramah`, `Tilawah`, `LaporanRamadan`) dan memperbaiki kode status OpenAPI. |
+| Tampilan Desktop Chatbot | `21b73ca` | Memperbarui `public/chat.html` dengan tata letak desktop bergaya modern, modal login, riwayat sesi obrolan, chip pertanyaan cepat, dan aset ikon masjid (`public/assets/`). |
+| Pemisahan `openapi.json` & Smoke Test | `42eacd7` | Memisahkan spesifikasi OpenAPI ke `docs/openapi.json`, menyederhanakan `docs/swagger.js`, menambahkan smoke test `tests/swagger.test.js`, dan mengarahkan script `npm test`. |
+
+
 
