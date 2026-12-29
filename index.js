@@ -49,7 +49,12 @@ app.use((err, req, res, next) => {
 
 if (require.main === module) {
   const PORT = process.env.PORT || 3000;
-  app.listen(PORT, () => console.log(`Server: http://localhost:${PORT}`));
+  app.listen(PORT, () => {
+    console.log(`Server : http://localhost:${PORT}`);
+    console.log(`Swagger: http://localhost:${PORT}/api-docs`);
+    console.log(`Chatbot: http://localhost:${PORT}/chat.html`);
+  });
 }
+
 module.exports = app;
 
