@@ -8,12 +8,16 @@ const Puasa = db.Puasa || db.puasa;
 
 const hapusFileLama = (fotoPath) => {
   if (!fotoPath) return;
-  const relativePath = fotoPath.replace(/^\/+/, '');
-  const fullPath = path.join(__dirname, '..', relativePath);
-  if (fs.existsSync(fullPath)) {
-    fs.unlinkSync(fullPath);
+  try {
+    const relativePath = fotoPath.replace(/^\/+/, '');
+    const fullPath = path.join(__dirname, '..', relativePath);
+    if (fs.existsSync(fullPath)) {
+      fs.unlinkSync(fullPath);
+    }
+  } catch (_) {
   }
 };
+
 
 const getAllCeramah = async (req, res, next) => {
   try {

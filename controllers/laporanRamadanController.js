@@ -1,7 +1,7 @@
-const fs = require('fs');
-const path = require('path');
-const { Op } = require('sequelize');
-const db = require('../models');
+const fs = require("fs");
+const path = require("path");
+const { Op } = require("sequelize");
+const db = require("../models");
 
 const User = db.User || db.user;
 const Puasa = db.Puasa || db.puasa;
@@ -12,40 +12,47 @@ const Amalan = db.Amalan || db.amalan;
 const LaporanRamadan = db.LaporanRamadan || db.laporan_ramadan;
 
 const escapeHtml = (str) =>
-  String(str ?? '')
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;')
-    .replace(/'/g, '&#39;');
+  String(str ?? "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
 
 const formatTanggalID = (tanggalStr) => {
-  if (!tanggalStr) return '-';
+  if (!tanggalStr) return "-";
 
-  return new Intl.DateTimeFormat('id-ID', {
-    weekday: 'long',
-    day: 'numeric',
-    month: 'long',
-    year: 'numeric',
-    timeZone: 'Asia/Jakarta',
+  return new Intl.DateTimeFormat("id-ID", {
+    weekday: "long",
+    day: "numeric",
+    month: "long",
+    year: "numeric",
+    timeZone: "Asia/Jakarta",
   }).format(new Date(`${tanggalStr}T00:00:00+07:00`));
 };
 
 const getTodayWIB = () =>
-  new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Jakarta' }).format(new Date());
+  new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Jakarta" }).format(
+    new Date(),
+  );
 
-const getBaseUrl = (req) => `${req.protocol}://${req.get('host')}`;
+const getBaseUrl = (req) => `${req.protocol}://${req.get("host")}`;
 
-const toPublicUrl = (req, relPath) => (relPath ? `${getBaseUrl(req)}${relPath}` : null);
+const toPublicUrl = (req, relPath) =>
+  relPath ? `${getBaseUrl(req)}${relPath}` : null;
 
 const hapusFileLama = (fotoPath) => {
   if (!fotoPath) return;
-  const relativePath = fotoPath.replace(/^\/+/, '');
-  const fullPath = path.join(__dirname, '..', relativePath);
-  if (fs.existsSync(fullPath)) {
-    fs.unlinkSync(fullPath);
+  try {
+    const relativePath = fotoPath.replace(/^\/+/, '');
+    const fullPath = path.join(__dirname, '..', relativePath);
+    if (fs.existsSync(fullPath)) {
+      fs.unlinkSync(fullPath);
+    }
+  } catch (_) {
   }
 };
+
 
 const getRekapLaporan = async (req, res, next) => {
   try {
@@ -55,63 +62,94 @@ const getRekapLaporan = async (req, res, next) => {
     const akhirTahun = `${tahun}-12-31`;
     const id_user = req.user.id_user;
 
-    const [user, puasaList, ceramahList, tilawahList, amalanList, laporan] = await Promise.all([
-      User.findByPk(id_user, { attributes: ['id_user', 'nama', 'username', 'email'] }),
-      Puasa.findAll({
-        where: { id_user, tanggal: { [Op.between]: [awalTahun, akhirTahun] } },
-        order: [['tanggal', 'DESC']],
-      }),
-      Ceramah.findAll({
-        where: { id_user, tanggal: { [Op.between]: [awalTahun, akhirTahun] } },
-        order: [['tanggal', 'DESC'], ['id_ceramah', 'DESC']],
-      }),
-      Tilawah.findAll({
-        where: { id_user, tanggal: { [Op.between]: [awalTahun, akhirTahun] } },
-        order: [['tanggal', 'DESC'], ['id_tilawah', 'DESC']],
-      }),
-      Amalan.findAll({
-        where: { id_user, tanggal: { [Op.between]: [awalTahun, akhirTahun] } },
-        order: [['tanggal', 'DESC'], ['id_amalan', 'DESC']],
-      }),
-      LaporanRamadan.findOne({ where: { id_user, tahun_ramadan: tahun } }),
-    ]);
+    const [user, puasaList, ceramahList, tilawahList, amalanList, laporan] =
+      await Promise.all([
+        User.findByPk(id_user, {
+          attributes: ["id_user", "nama", "username", "email", "role"],
+        }),
+        Puasa.findAll({
+          where: {
+            id_user,
+            tanggal: { [Op.between]: [awalTahun, akhirTahun] },
+          },
+          order: [["tanggal", "DESC"]],
+        }),
+        Ceramah.findAll({
+          where: {
+            id_user,
+            tanggal: { [Op.between]: [awalTahun, akhirTahun] },
+          },
+          order: [
+            ["tanggal", "DESC"],
+            ["id_ceramah", "DESC"],
+          ],
+        }),
+        Tilawah.findAll({
+          where: {
+            id_user,
+            tanggal: { [Op.between]: [awalTahun, akhirTahun] },
+          },
+          order: [
+            ["tanggal", "DESC"],
+            ["id_tilawah", "DESC"],
+          ],
+        }),
+        Amalan.findAll({
+          where: {
+            id_user,
+            tanggal: { [Op.between]: [awalTahun, akhirTahun] },
+          },
+          order: [
+            ["tanggal", "DESC"],
+            ["id_amalan", "DESC"],
+          ],
+        }),
+        LaporanRamadan.findOne({ where: { id_user, tahun_ramadan: tahun } }),
+      ]);
 
     const puasaDenganSalat = await Promise.all(
       puasaList.map(async (p) => {
         const salat = await Salat.findAll({
           where: { id_puasa: p.id_puasa },
-          order: [['id_salat', 'ASC']],
+          order: [["id_salat", "ASC"]],
         });
         return { ...p.toJSON(), salat };
-      })
+      }),
     );
 
     const semuaSalat = puasaDenganSalat.flatMap((p) => p.salat);
-    const hariPuasa = puasaDenganSalat.filter((p) => p.status_puasa === true).length;
+    const hariPuasa = puasaDenganSalat.filter(
+      (p) => p.status_puasa === true,
+    ).length;
     const salatBerjamaah = semuaSalat.filter(
-      (s) => s.terlaksana === true && (s.cara_pelaksanaan || '').toLowerCase().includes('jamaah')
+      (s) =>
+        s.terlaksana === true &&
+        (s.cara_pelaksanaan || "").toLowerCase().includes("jamaah"),
     ).length;
     const salatSunah = semuaSalat.filter(
-      (s) => s.terlaksana === true && s.jenis_salat !== 'wajib'
+      (s) => s.terlaksana === true && s.jenis_salat !== "wajib",
     ).length;
 
-    const hariIniPuasa = puasaDenganSalat.find((p) => p.tanggal === today) || null;
+    const hariIniPuasa =
+      puasaDenganSalat.find((p) => p.tanggal === today) || null;
     const hariIniSalat = hariIniPuasa ? hariIniPuasa.salat : [];
     const hariIniJamaahWajib = hariIniSalat.filter(
       (s) =>
-        s.jenis_salat === 'wajib' &&
+        s.jenis_salat === "wajib" &&
         s.terlaksana === true &&
-        (s.cara_pelaksanaan || '').toLowerCase().includes('jamaah')
+        (s.cara_pelaksanaan || "").toLowerCase().includes("jamaah"),
     ).length;
     const hariIniTarawih = hariIniSalat.some(
-      (s) => s.nama_salat.toLowerCase() === 'tarawih' && s.terlaksana === true
+      (s) => s.nama_salat.toLowerCase() === "tarawih" && s.terlaksana === true,
     );
     const hariIniKultumSubuh = ceramahList.some(
-      (c) => c.tanggal === today && c.jenis_ceramah === 'Kultum Subuh'
+      (c) => c.tanggal === today && c.jenis_ceramah === "Kultum Subuh",
     );
     const hariIniTilawah = tilawahList.find((t) => t.tanggal === today) || null;
     const hariIniTotalInfak = amalanList
-      .filter((a) => a.tanggal === today && a.jenis_amalan === 'Infak' && a.nominal)
+      .filter(
+        (a) => a.tanggal === today && a.jenis_amalan === "Infak" && a.nominal,
+      )
       .reduce((acc, a) => acc + Number(a.nominal), 0);
 
     const ceramahDenganUrl = ceramahList.map((c) => {
@@ -130,7 +168,11 @@ const getRekapLaporan = async (req, res, next) => {
         tahun_ramadan: tahun,
         ringkasan_hari_ini: {
           tanggal: today,
-          puasa: hariIniPuasa ? (hariIniPuasa.status_puasa ? 'Ya' : 'Tidak') : '-',
+          puasa: hariIniPuasa
+            ? hariIniPuasa.status_puasa
+              ? "Ya"
+              : "Tidak"
+            : "-",
           salat_berjamaah: `${hariIniJamaahWajib}/5`,
           tarawih: hariIniTarawih,
           kultum_subuh: hariIniKultumSubuh,
@@ -172,7 +214,7 @@ const uploadFotoOrangtua = async (req, res, next) => {
   try {
     if (!req.file) {
       return res.status(400).json({
-        message: 'File foto_bersama_orangtua wajib diunggah.',
+        message: "File foto_bersama_orangtua wajib diunggah.",
       });
     }
 
@@ -200,10 +242,13 @@ const uploadFotoOrangtua = async (req, res, next) => {
     }
 
     return res.status(200).json({
-      message: 'Foto bersama orang tua berhasil diunggah.',
+      message: "Foto bersama orang tua berhasil diunggah.",
       data: {
         ...laporan.toJSON(),
-        foto_bersama_orangtua_url: toPublicUrl(req, laporan.foto_bersama_orangtua),
+        foto_bersama_orangtua_url: toPublicUrl(
+          req,
+          laporan.foto_bersama_orangtua,
+        ),
       },
     });
   } catch (error) {
@@ -227,17 +272,21 @@ const tandaiEksporLaporan = async (req, res, next) => {
 
     if (!laporan || !laporan.foto_bersama_orangtua) {
       return res.status(400).json({
-        message: 'Unggah foto bersama orang tua terlebih dahulu sebelum mengekspor laporan.',
+        message:
+          "Unggah foto bersama orang tua terlebih dahulu sebelum mengekspor laporan.",
       });
     }
 
     await laporan.update({ tanggal_ekspor: new Date() });
 
     return res.status(200).json({
-      message: 'Status ekspor laporan berhasil diperbarui.',
+      message: "Status ekspor laporan berhasil diperbarui.",
       data: {
         ...laporan.toJSON(),
-        foto_bersama_orangtua_url: toPublicUrl(req, laporan.foto_bersama_orangtua),
+        foto_bersama_orangtua_url: toPublicUrl(
+          req,
+          laporan.foto_bersama_orangtua,
+        ),
         link_galeri_bukti: `${getBaseUrl(req)}/laporan-ramadan/bukti/${req.user.id_user}/${tahun}`,
       },
     });
@@ -252,12 +301,12 @@ const lihatGaleriBuktiPublik = async (req, res, next) => {
     const tahun = Number(req.params.tahun);
 
     if (!Number.isInteger(id_user) || !Number.isInteger(tahun)) {
-      return res.status(400).send('Parameter tidak valid.');
+      return res.status(400).send("Parameter tidak valid.");
     }
 
     const [user, laporan, ceramahList] = await Promise.all([
       User.findByPk(id_user, {
-        attributes: ['nama', 'username'],
+        attributes: ["nama", "username"],
       }),
       LaporanRamadan.findOne({
         where: { id_user, tahun_ramadan: tahun },
@@ -270,41 +319,41 @@ const lihatGaleriBuktiPublik = async (req, res, next) => {
           },
           foto_bukti: { [Op.ne]: null },
         },
-        order: [['tanggal', 'ASC']],
+        order: [["tanggal", "ASC"]],
       }),
     ]);
 
     if (!user) {
-      return res.status(404).send('Data siswa tidak ditemukan.');
+      return res.status(404).send("Data siswa tidak ditemukan.");
     }
 
     const escapeHtml = (value) =>
-      String(value ?? '')
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;')
-        .replace(/'/g, '&#39;');
+      String(value ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
 
     const formatTanggalSingkat = (tanggal) => {
-      if (!tanggal) return '-';
+      if (!tanggal) return "-";
 
-      return new Intl.DateTimeFormat('id-ID', {
-        day: 'numeric',
-        month: 'short',
-        year: '2-digit',
-        timeZone: 'Asia/Jakarta',
+      return new Intl.DateTimeFormat("id-ID", {
+        day: "numeric",
+        month: "short",
+        year: "2-digit",
+        timeZone: "Asia/Jakarta",
       }).format(new Date(`${tanggal}T00:00:00+07:00`));
     };
 
     const formatTanggalLengkap = (tanggal) => {
-      if (!tanggal) return '-';
+      if (!tanggal) return "-";
 
-      return new Intl.DateTimeFormat('id-ID', {
-        day: 'numeric',
-        month: 'short',
-        year: 'numeric',
-        timeZone: 'Asia/Jakarta',
+      return new Intl.DateTimeFormat("id-ID", {
+        day: "numeric",
+        month: "short",
+        year: "numeric",
+        timeZone: "Asia/Jakarta",
       }).format(new Date(`${tanggal}T00:00:00+07:00`));
     };
 
@@ -314,13 +363,13 @@ const lihatGaleriBuktiPublik = async (req, res, next) => {
 
     ceramahList.forEach((c, index) => {
       const urutan = index + 1;
-      const jenisLower = String(c.jenis_ceramah || '').toLowerCase();
+      const jenisLower = String(c.jenis_ceramah || "").toLowerCase();
 
       let labelPendek = `Ceramah ${urutan}`;
-      if (jenisLower.includes('subuh') || jenisLower.includes('kultum')) {
+      if (jenisLower.includes("subuh") || jenisLower.includes("kultum")) {
         urutanKultum += 1;
         labelPendek = `Kultum subuh ${urutanKultum}`;
-      } else if (jenisLower.includes('tarawih')) {
+      } else if (jenisLower.includes("tarawih")) {
         urutanTarawih += 1;
         labelPendek = `Ceramah tarawih ${urutanTarawih}`;
       }
@@ -328,41 +377,41 @@ const lihatGaleriBuktiPublik = async (req, res, next) => {
       items.push({
         id: `ceramah-${urutan}`,
         rawId: `ceramah-${c.id_ceramah ?? urutan}`,
-        tanggal: String(c.tanggal || ''),
+        tanggal: String(c.tanggal || ""),
         tanggalSingkat: formatTanggalSingkat(c.tanggal),
         tanggalLengkap: formatTanggalLengkap(c.tanggal),
         labelPendek,
         kategori: c.jenis_ceramah || `Ceramah ${urutan}`,
         judul: c.judul || `Dokumentasi Ceramah ${urutan}`,
         src: toPublicUrl(req, c.foto_bukti),
-        masjid: c.nama_masjid || '',
-        penceramah: c.nama_penceramah || '',
-        imam: c.nama_imam || '',
-        ringkasan: c.ringkasan || '',
+        masjid: c.nama_masjid || "",
+        penceramah: c.nama_penceramah || "",
+        imam: c.nama_imam || "",
+        ringkasan: c.ringkasan || "",
       });
     });
 
     if (laporan?.foto_bersama_orangtua) {
       items.push({
-        id: 'ortu',
-        rawId: 'ortu',
+        id: "ortu",
+        rawId: "ortu",
         tanggal: `${tahun}-99-99`,
         tanggalSingkat: `${tahun}`,
         tanggalLengkap: `Ramadan ${tahun}`,
-        labelPendek: 'Foto orang tua',
-        kategori: 'Foto Bersama Orang Tua',
-        judul: 'Dokumentasi Akhir Ramadan',
+        labelPendek: "Foto orang tua",
+        kategori: "Foto Bersama Orang Tua",
+        judul: "Dokumentasi Akhir Ramadan",
         src: toPublicUrl(req, laporan.foto_bersama_orangtua),
-        masjid: '',
-        penceramah: '',
-        imam: '',
+        masjid: "",
+        penceramah: "",
+        imam: "",
         ringkasan: `${user.nama} (@${user.username})`,
       });
     }
 
-    const requestedId = String(req.query.foto || req.query.id || '').trim();
+    const requestedId = String(req.query.foto || req.query.id || "").trim();
     const requestedDate = String(
-      req.query.tanggal || req.query.tgl || req.query.date || ''
+      req.query.tanggal || req.query.tgl || req.query.date || "",
     ).trim();
 
     let initialIndex = 0;
@@ -371,19 +420,21 @@ const lihatGaleriBuktiPublik = async (req, res, next) => {
       const idxById = items.findIndex(
         (item) =>
           item.id.toLowerCase() === requestedId.toLowerCase() ||
-          item.rawId.toLowerCase() === requestedId.toLowerCase()
+          item.rawId.toLowerCase() === requestedId.toLowerCase(),
       );
       if (idxById !== -1) initialIndex = idxById;
     } else if (requestedDate) {
       const idxByDate = items.findIndex((item) => {
         const tgl = item.tanggal.toLowerCase();
         const target = requestedDate.toLowerCase();
-        return tgl === target || tgl.endsWith(`-${target}`) || tgl.includes(target);
+        return (
+          tgl === target || tgl.endsWith(`-${target}`) || tgl.includes(target)
+        );
       });
       if (idxByDate !== -1) initialIndex = idxByDate;
     }
 
-    const safeItemsJson = JSON.stringify(items).replace(/</g, '\\u003c');
+    const safeItemsJson = JSON.stringify(items).replace(/</g, "\\u003c");
 
     const html = `
       <!DOCTYPE html>
@@ -791,7 +842,7 @@ const lihatGaleriBuktiPublik = async (req, res, next) => {
       </html>
     `;
 
-    res.setHeader('Content-Type', 'text/html; charset=utf-8');
+    res.setHeader("Content-Type", "text/html; charset=utf-8");
     return res.status(200).send(html);
   } catch (error) {
     return next(error);
@@ -804,4 +855,3 @@ module.exports = {
   tandaiEksporLaporan,
   lihatGaleriBuktiPublik,
 };
-
