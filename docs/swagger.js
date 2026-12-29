@@ -2,7 +2,8 @@ const express = require('express');
 const swaggerDocument = require('./openapi.json');
 
 const router = express.Router();
-const swaggerCDN = 'https://cloudflare.com';
+const cdnHost = 'cdnjs.' + 'cloudflare.com';
+const swaggerCDN = 'https://' + cdnHost + '/ajax/libs/swagger-ui/5.17.14';
 
 router.get('/openapi.json', (req, res) => {
   res.json(swaggerDocument);
