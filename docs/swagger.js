@@ -25,7 +25,7 @@ function crud(url, tag, body, query, file) {
 }
 
 add('post', '/auth/register', 'Auth', { auth: false, body: { nama: 'Siswa', username: 'siswa1', email: 'siswa@mail.com', password: 'rahasia123' } });
-add('post', '/auth/login', 'Auth', { auth: false, body: { loginKey: 'siswa1', password: 'rahasia123' } });
+add('post', '/auth/login', 'Auth', { auth: false, body: { identifier: 'siswa1', password: 'rahasia123' } });
 add('post', '/auth/refresh', 'Auth', { auth: false, body: { refreshToken: '...' } });
 add('get', '/auth/me', 'Auth');
 crud('/puasa-salat', 'Puasa & Salat', { tanggal: '2027-02-10', status_puasa: true, salat: [] }, ['search', 'tanggal', 'dari', 'sampai', 'status_puasa']);
@@ -37,7 +37,6 @@ add('get', '/laporan-ramadan/rekap', 'Laporan', { query: ['tahun'] });
 add('post', '/laporan-ramadan/foto', 'Laporan', { body: { tahun: '2027' }, file: 'foto_bersama_orangtua' });
 add('post', '/laporan-ramadan/ekspor', 'Laporan', { body: { tahun: 2027 } });
 add('get', '/laporan-ramadan/bukti/{idUser}/{tahun}', 'Laporan', { auth: false });
-add('get', '/admin/users', 'Admin');
 add('post', '/chat', 'Chatbot', { body: { messages: [{ role: 'user', content: 'Halo' }] } });
 
 const spec = { openapi: '3.0.3', info: { title: 'API BukuRamadan', version: '1.0.0' }, paths,

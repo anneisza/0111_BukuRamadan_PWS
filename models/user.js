@@ -25,12 +25,17 @@ module.exports = (sequelize, DataTypes) => {
         type: DataTypes.STRING(255),
         allowNull: false,
       },
+      role: {
+        type: DataTypes.STRING(20),
+        allowNull: false,
+        defaultValue: "siswa",
+      },
     },
     {
       tableName: "user",
       freezeTableName: true,
       timestamps: false,
-    }
+    },
   );
 
   User.associate = (models) => {
@@ -38,7 +43,10 @@ module.exports = (sequelize, DataTypes) => {
     User.hasMany(models.Ceramah, { foreignKey: "id_user", as: "ceramah" });
     User.hasMany(models.Tilawah, { foreignKey: "id_user", as: "tilawah" });
     User.hasMany(models.Amalan, { foreignKey: "id_user", as: "amalan" });
-    User.hasMany(models.LaporanRamadan, { foreignKey: "id_user", as: "laporan_ramadan" });
+    User.hasMany(models.LaporanRamadan, {
+      foreignKey: "id_user",
+      as: "laporan_ramadan",
+    });
   };
 
   return User;
